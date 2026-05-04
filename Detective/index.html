@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Детективное агентство</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Экран загрузки -->
+    <div id="loader" class="loader">
+        <div class="loader-content">
+            <div class="detective-badge">🕵️</div>
+            <h1>Детективное агентство</h1>
+            <div class="loader-bar">
+                <div class="loader-progress"></div>
+            </div>
+            <p>Загрузка дел...</p>
+        </div>
+    </div>
+
+    <!-- Главное меню -->
+    <div id="mainMenu" class="screen hidden">
+        <div class="menu-container">
+            <div class="game-header">
+                <div class="badge-icon">🕵️</div>
+                <h1 class="game-title">Детективное агентство</h1>
+                <p class="game-subtitle">Раскройте преступление вместе</p>
+            </div>
+
+            <div class="detectives-setup">
+                <h3>Ваш детектив</h3>
+
+                <div class="detective-input">
+                    <label>Имя детектива</label>
+                    <div class="avatar-selector">
+                        <div class="selected-avatar" id="avatarDisplay">🕵️</div>
+                        <button class="change-avatar-btn" id="changeAvatarBtn">Выбрать аватар</button>
+                    </div>
+                    <input type="text" id="detectiveName" placeholder="Введите ваше имя" maxlength="20">
+                </div>
+
+                <div class="room-controls">
+                    <input type="text" id="roomCodeInput" placeholder="Код комнаты (для присоединения)" maxlength="6" style="text-transform: uppercase;">
+                    <div class="room-buttons">
+                        <button id="createRoomBtn" class="btn btn-primary">Создать комнату</button>
+                        <button id="joinRoomBtn" class="btn btn-secondary">Присоединиться</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Экран ожидания второго детектива -->
+    <div id="waitingScreen" class="screen hidden">
+        <div class="waiting-container">
+            <div class="waiting-spinner"></div>
+            <h2>Ожидание второго детектива...</h2>
+            <p class="room-code-display">Код комнаты: <span id="displayRoomCode"></span></p>
+            <p class="waiting-hint">Отправьте этот код вашему партнёру</p>
+            <div class="detective-info-waiting">
+                <div class="detective-card">
+                    <div class="detective-avatar" id="detective1WaitingAvatar"></div>
+                    <div class="detective-name" id="detective1WaitingName"></div>
+                    <div class="detective-status ready">✓ Готов</div>
+                </div>
+                <div class="detective-card waiting">
+                    <div class="detective-avatar">❓</div>
+                    <div class="detective-name">Ожидание...</div>
+                    <div class="detective-status">⏳ Ожидание</div>
+                </div>
+            </div>
+            <button id="cancelWaiting" class="btn btn-secondary">Отмена</button>
+        </div>
+    </div>
+
+    <!-- Экран выбора дела -->
+    <div id="caseSelectionScreen" class="screen hidden">
+        <div class="menu-container">
+            <h2 style="text-align: center; color: var(--primary); font-size: 2rem; margin-bottom: 30px;">Выберите дело для расследования</h2>
+
+            <div class="detectives-ready">
+                <div class="detective-ready-card">
+                    <div id="detective1ReadyAvatar"></div>
+                    <div id="detective1ReadyName"></div>
+                </div>
+                <div class="vs-text">VS</div>
+                <div class="detective-ready-card">
+                    <div id="detective2ReadyAvatar"></div>
+                    <div id="detective2ReadyName"></div>
+                </div>
+            </div>
+
+            <div class="cases-section">
+                <div class="cases-grid" id="casesGrid"></div>
+            </div>
+
+            <button id="startInvestigation" class="btn btn-primary">Начать расследование</button>
+        </div>
+    </div>
+
+    <!-- Модальное окно выбора аватара -->
+    <div id="avatarModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Выберите аватар</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="avatar-grid" id="avatarGrid"></div>
+        </div>
+    </div>
+
+    <!-- Экран брифинга -->
+    <div id="briefingScreen" class="screen hidden">
+        <div class="briefing-container">
+            <div class="case-file">
+                <div class="file-header">
+                    <h2 id="caseTitle">Дело №...</h2>
+                    <div class="case-status">ОТКРЫТО</div>
+                </div>
+
+                <div class="file-content">
+                    <div class="section">
+                        <h3>📋 Описание</h3>
+                        <p id="caseDescription"></p>
+                    </div>
+
+                    <div class="section">
+                        <h3>📍 Место преступления</h3>
+                        <p id="caseLocation"></p>
+                    </div>
+
+                    <div class="section">
+                        <h3>⏰ Время</h3>
+                        <p id="caseTime"></p>
+                    </div>
+
+                    <div class="section">
+                        <h3>👥 Подозреваемые</h3>
+                        <div id="suspectsList" class="suspects-preview"></div>
+                    </div>
+                </div>
+
+                <button id="startCase" class="btn btn-primary">Начать расследование</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Игровой экран -->
+    <div id="gameScreen" class="screen hidden">
+        <div class="game-layout">
+            <!-- Верхняя панель -->
+            <div class="top-bar">
+                <div class="case-info">
+                    <span id="currentCaseTitle"></span>
+                </div>
+                <div class="detectives-info">
+                    <div class="detective-badge" id="detective1Badge"></div>
+                    <div class="detective-badge" id="detective2Badge"></div>
+                </div>
+            </div>
+
+            <!-- Навигация -->
+            <div class="navigation">
+                <button class="nav-btn active" data-section="crime-scene">
+                    <span class="icon">🔍</span>
+                    <span class="label">Место преступления</span>
+                </button>
+                <button class="nav-btn" data-section="interrogation">
+                    <span class="icon">💬</span>
+                    <span class="label">Допросы</span>
+                </button>
+                <button class="nav-btn" data-section="evidence">
+                    <span class="icon">📋</span>
+                    <span class="label">Улики</span>
+                </button>
+                <button class="nav-btn" data-section="accusation">
+                    <span class="icon">⚖️</span>
+                    <span class="label">Обвинение</span>
+                </button>
+            </div>
+
+            <!-- Контент -->
+            <div class="content-area">
+                <!-- Место преступления -->
+                <div id="crimeScene" class="section-content active">
+                    <h2>🔍 Место преступления</h2>
+                    <div class="crime-scene-image" id="crimeSceneImage"></div>
+                    <div class="clues-found">
+                        <h3>Найденные улики:</h3>
+                        <div id="foundClues" class="clues-list"></div>
+                    </div>
+                </div>
+
+                <!-- Допросы -->
+                <div id="interrogation" class="section-content">
+                    <h2>💬 Допросы подозреваемых</h2>
+                    <div id="suspectCards" class="suspects-grid"></div>
+                </div>
+
+                <!-- Улики -->
+                <div id="evidence" class="section-content">
+                    <h2>📋 Доска расследования</h2>
+                    <div class="evidence-board">
+                        <div class="evidence-section">
+                            <h3>Собранные улики</h3>
+                            <div id="allEvidence" class="evidence-grid"></div>
+                        </div>
+                        <div class="evidence-section">
+                            <h3>Показания</h3>
+                            <div id="testimonies" class="testimonies-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Обвинение -->
+                <div id="accusation" class="section-content">
+                    <h2>⚖️ Обвинение</h2>
+                    <p class="accusation-text">Выберите преступника и объясните мотив</p>
+                    <div id="accusationSuspects" class="suspects-grid"></div>
+                    <div class="motive-section hidden" id="motiveSection">
+                        <h3>Объясните мотив:</h3>
+                        <textarea id="motiveText" placeholder="Почему этот человек совершил преступление?"></textarea>
+                        <button id="submitAccusation" class="btn btn-primary">Предъявить обвинение</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Чат для обсуждения -->
+            <div class="chat-panel" id="chatPanel">
+                <div class="chat-header">
+                    <h3>💬 Обсуждение</h3>
+                    <button class="chat-toggle" id="chatToggle">−</button>
+                </div>
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="chat-input-area">
+                    <input type="text" id="chatInput" placeholder="Поделитесь уликой или версией..." maxlength="200">
+                    <button id="sendChatBtn" class="btn btn-primary">Отправить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Экран результата -->
+    <div id="resultScreen" class="screen hidden">
+        <div class="result-container">
+            <div class="result-icon" id="resultIcon"></div>
+            <h2 id="resultTitle"></h2>
+            <div class="result-content">
+                <div class="true-story">
+                    <h3>Что произошло на самом деле:</h3>
+                    <p id="trueStory"></p>
+                </div>
+                <div class="rating">
+                    <h3>Ваша оценка:</h3>
+                    <div id="ratingStars"></div>
+                    <p id="ratingText"></p>
+                </div>
+            </div>
+            <div class="result-buttons">
+                <button id="newCase" class="btn btn-primary">Новое дело</button>
+                <button id="backToMenu" class="btn btn-secondary">В меню</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно допроса -->
+    <div id="interrogationModal" class="modal hidden">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3 id="suspectName"></h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="interrogation-content">
+                <div class="suspect-info">
+                    <div class="suspect-avatar" id="suspectAvatar"></div>
+                    <div class="suspect-details" id="suspectDetails"></div>
+                </div>
+                <div class="questions-section">
+                    <h4>Вопросы:</h4>
+                    <div id="questionsList"></div>
+                </div>
+                <div class="testimony-section hidden" id="testimonySection">
+                    <h4>Показания:</h4>
+                    <p id="testimonyText"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Игровые скрипты -->
+    <script src="js/firebase.js"></script>
+    <script src="js/cases.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/main-functions.js"></script>
+</body>
+</html>
